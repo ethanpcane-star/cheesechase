@@ -1,0 +1,3 @@
+起司大追擊 網頁版（PWA）檔案
+把這個資料夾裡「所有檔案和 icons 資料夾」上傳到 GitHub 儲存庫的最上層即可。
+index.html / three.min.js / manifest.webmanifest / sw.js / icons 資料夾
