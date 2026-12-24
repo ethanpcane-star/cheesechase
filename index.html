@@ -1210,9 +1210,19 @@ var THEMES={
   fl:function(c,s){c.fillStyle='#0f1736';c.fillRect(0,0,s,s);c.strokeStyle='#27478f';c.lineWidth=3;c.strokeRect(0,0,s,s);c.beginPath();c.moveTo(s/2,0);c.lineTo(s/2,s);c.moveTo(0,s/2);c.lineTo(s,s/2);c.stroke();
     c.fillStyle='#5ee7ff';[[0,0],[s,0],[0,s],[s,s],[s/2,s/2]].forEach(function(p){c.beginPath();c.arc(p[0],p[1],4,0,7);c.fill();});},
   wl:function(c,s){c.fillStyle='#2a3868';c.fillRect(0,0,s,s);c.fillStyle='#34457d';c.fillRect(10,20,s-20,s-34);c.fillStyle='#5ee7ff';c.fillRect(0,0,s,9);
-    c.fillStyle='#1b2650';[[18,30],[s-18,30],[18,s-22],[s-18,s-22]].forEach(function(p){c.beginPath();c.arc(p[0],p[1],4,0,7);c.fill();});}}
+    c.fillStyle='#1b2650';[[18,30],[s-18,30],[18,s-22],[s-18,s-22]].forEach(function(p){c.beginPath();c.arc(p[0],p[1],4,0,7);c.fill();});}},
+ basement:{name:'地下室',sub:'紅磚牆、水泥地、生鏽水管',bg:'#1d1a24',outer:'#141119',floorC:'#3c4150',wallC:'#7d4a3b',topC:'#b2745c',dotC:'#ffe08a',
+  amb:'#ffe9cc',ambI:.62,sun:'#ffd9a0',sunI:.5,wallH:.95,dot:'sphere',
+  fl:function(c,s){c.fillStyle='#3c4150';c.fillRect(0,0,s,s);for(var i=0;i<240;i++){c.fillStyle='rgba(0,0,0,'+rnd(.05,.13)+')';c.fillRect(rnd(0,s),rnd(0,s),2,2);}
+    c.strokeStyle='rgba(15,16,24,.55)';c.lineWidth=3;c.strokeRect(0,0,s,s);
+    c.strokeStyle='rgba(20,22,32,.5)';c.lineWidth=2;c.beginPath();c.moveTo(s*.2,s*.15);c.lineTo(s*.34,s*.4);c.lineTo(s*.3,s*.62);c.stroke();
+    c.fillStyle='rgba(70,110,140,.22)';c.beginPath();c.ellipse(s*.72,s*.7,s*.14,s*.08,0,0,7);c.fill();},
+  wl:function(c,s){c.fillStyle='#7d4a3b';c.fillRect(0,0,s,s);var bh=s/6;
+    for(var r=0;r<6;r++){for(var k=-1;k<3;k++){var x=k*(s/2)+(r%2?s/4:0);c.fillStyle=(r+k)%3?'#8a5342':'#74443a';c.fillRect(x+2,r*bh+2,s/2-4,bh-4);}}
+    c.fillStyle='#5a3328';c.fillRect(0,s*.55,s,9);c.fillStyle='#a06a3a';c.fillRect(0,s*.55,s,3);
+    c.fillStyle='#4a2c22';[[18],[s-18]].forEach(function(p){c.beginPath();c.arc(p[0],s*.55+4.5,5,0,7);c.fill();});}}
 };
-var THEME_ORDER=['kitchen','warehouse','garden','candy','space'];
+var THEME_ORDER=['kitchen','warehouse','garden','candy','space','basement'];
 
 /* ---------- cat roster ---------- */
 var CATS=[
