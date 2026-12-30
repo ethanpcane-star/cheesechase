@@ -1808,7 +1808,7 @@ function submitScore(name,lv,sc,d){
     if(!gasOn())return Promise.resolve({local:local,global:'off'});
     return Promise.resolve(sidP).then(function(sid){
       if(!sid){lastGasErr='這一局沒有拿到局號（開局時沒有網路，或是更新前的舊存檔）';throw new Error(lastGasErr)}
-      return sendScore({action:'submit',sid:sid,id:pid(),n:name,l:lv,s:sc,d:d},0);
+      return sendScore({action:'submit',tk:sid,id:pid(),n:name,l:lv,s:sc,d:d},0);
     }).then(function(j){return {local:local,global:j.saved}},function(){return {local:local,global:'error',why:lastGasErr}});
   }
   var ref=DB.collection('scores').doc(UID);
