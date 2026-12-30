@@ -189,6 +189,7 @@ h3{margin:6px 0 0;font-family:var(--font-d);font-weight:600;font-size:18px;lette
         <button class="btn" id="bAdmin" type="button" hidden>管理</button>
       </div>
       <p class="keys" id="resumeInfo" hidden></p>
+      <div id="gsMenu" style="width:100%"></div>
       <div class="guide"><h3>道具圖鑑</h3><div id="guide"></div>
         <p class="note">道具每 6 到 10 秒隨機出現在迷宮裡，30 秒沒吃到就消失。迷宮四角的大起司也能嚇貓，每關只有 4 個。</p></div>
       <p class="keys">方向鍵或 WASD 移動，C 換視角，P 暫停，M 全部靜音（音樂可用上方按鈕單獨關），F 全螢幕。手機可在畫面上滑動，或用右下角方向鈕。道具的圖和效果請看上方的道具圖鑑。關卡沒有上限，速度會逐關加快；每滿 10000 分多一條命；每局最多加 10 次命，同時最多 9 條命。</p>
@@ -201,6 +202,7 @@ h3{margin:6px 0 0;font-family:var(--font-d);font-weight:600;font-size:18px;lette
 
 <script src="three.min.js"></script>
 <script src="config.js"></script>
+<script src="stats.js"></script>
 <script>
 (function(){
 'use strict';
@@ -1886,7 +1888,7 @@ function gameOver(){
     submitScore(G.name,done,G.score,G.diff).then(function(r){
       if(G.state!=='over')return;
       hold.local=r.local;
-      var ex=$('mExtra');ex.innerHTML='';ex.appendChild(boardNode(hold,G.diff));
+      var ex=$('mExtra');ex.innerHTML='';ex.appendChild(boardNode(hold,G.diff));if(window.GameStats)GameStats.mount(ex);
       var t=r.global==='saved'?'成績已記錄到全球榜。':r.global==='kept'?'你在全球榜上已有更高的紀錄。':r.global==='error'?'全球榜暫時寫不進去，成績只存在這台裝置。'+(r.why?'（原因：'+r.why+'）':''):'成績已存在這台裝置。';
       $('mText').textContent=txt+t;
     });
@@ -2139,8 +2141,9 @@ function buildGuide(){
   renderer.setClearColor(oc,oa);rt.dispose();
 }
 buildGuide();
+if(window.GameStats)GameStats.mount($('gsMenu'));
 function beginFromMenu(resume){
-  var n=readName();if(!n)return;G.name=n;initAudio();
+  var n=readName();if(!n)return;G.name=n;initAudio();if(window.GameStats)GameStats.play();
   $('menu').classList.remove('show');
   goFull();if(resume)resumeGame();else{clearSave();G.diff=menuDiff;startGame()}
 }
