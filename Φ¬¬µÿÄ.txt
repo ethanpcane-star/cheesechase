@@ -1,3 +1,14 @@
-起司大追擊 網頁版（PWA）檔案
-把這個資料夾裡「所有檔案和 icons 資料夾」上傳到 GitHub 儲存庫的最上層即可。
-index.html / three.min.js / manifest.webmanifest / sw.js / icons 資料夾
+起司大追擊 全球榜版（GitHub Pages）
+
+一、Google 表格
+1. 打開試算表 CheeseChase3D → 擴充功能 → Apps Script
+2. 刪掉原有內容，貼上 Code.gs 全部，按「儲存」
+3. 部署 → 新增部署作業 → 齒輪選「網頁應用程式」
+   執行身分：我　誰可以存取：所有人
+4. 部署並授權，複製「網頁應用程式網址」（結尾是 /exec）
+
+二、GitHub
+1. 打開 config.js，把網址貼在 sheetUrl: "" 的兩個引號中間
+2. 把 index.html、config.js、sw.js、manifest.webmanifest、three.min.js
+   上傳到儲存庫最上層（覆蓋舊檔）
+3. icons 資料夾沿用原本的；如果是新的儲存庫，要一起上傳

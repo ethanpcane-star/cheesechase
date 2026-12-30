@@ -200,6 +200,7 @@ h3{margin:6px 0 0;font-family:var(--font-d);font-weight:600;font-size:18px;lette
 </div>
 
 <script src="three.min.js"></script>
+<script src="config.js"></script>
 <script>
 (function(){
 'use strict';
@@ -1685,8 +1686,15 @@ function resetPositions(){
 var LEVEL_TIME=300;
 function fmtT(t){t=Math.max(0,Math.ceil(t));return Math.floor(t/60)+':'+('0'+(t%60)).slice(-2)}
 function showTime(){var e=$('ltime');if(!e)return;e.textContent=fmtT(G.lvT);e.className=G.lvT<=30?'warn':''}
+var sidRun=0,sidP=null;
+function newSid(){
+  var run=++sidRun;G.sid='';sidP=null;if(!gasOn())return;
+  function get(){return gasCall({action:'start'}).then(function(j){if(!j.sid)throw new Error('表格程式還是舊版，請貼上新版程式並重新部署');if(run===sidRun)G.sid=j.sid;return j.sid})}
+  sidP=get().catch(function(){return get()}).catch(function(){return ''});
+}
+function useSid(sid){sidRun++;G.sid=sid;sidP=Promise.resolve(sid)}
 function loadHigh(){try{G.high=+localStorage.getItem('cheesechase-high-'+okDiff(G.diff))||0}catch(e){G.high=0}}
-function startGame(){loadHigh();G.slow=0;G.durT=0;G.durSeen=false;G.lvT=LEVEL_TIME;G.tmo=false;
+function startGame(){newSid();loadHigh();G.slow=0;G.durT=0;G.durSeen=false;G.lvT=LEVEL_TIME;G.tmo=false;
   G.level=1;G.score=0;G.lives=3;G.nextLife=10000;G.bonus=0;G.cpBonus=0;G.cpScore=0;G.cpNext=10000;loadMaze(1);buildWorld(G.theme);resetPositions();clearItems();hud();showTime();readyUp(true);
 }
 function readyUp(first){
@@ -1723,8 +1731,8 @@ function saveProgress(){
   if(['ready','play','paused','dying','clear'].indexOf(st)<0)return false;
   if(st==='paused'&&G.prev==null)return false;
   /* 存的是「這一關開頭」的進度：分數回到進關時的分數，生命維持現況 */
-  if(st==='clear')writeSave({level:G.level+1,score:G.score,lives:G.lives,nextLife:G.nextLife,bonus:G.bonus,theme:G.theme,name:G.name,diff:G.diff,t:Date.now()});
-  else writeSave({level:G.level,score:G.cpScore,lives:Math.max(1,G.lives),nextLife:G.cpNext,bonus:G.cpBonus,theme:G.theme,name:G.name,diff:G.diff,t:Date.now()});
+  if(st==='clear')writeSave({level:G.level+1,score:G.score,lives:G.lives,nextLife:G.nextLife,bonus:G.bonus,theme:G.theme,name:G.name,diff:G.diff,sid:G.sid,t:Date.now()});
+  else writeSave({level:G.level,score:G.cpScore,lives:Math.max(1,G.lives),nextLife:G.cpNext,bonus:G.cpBonus,theme:G.theme,name:G.name,diff:G.diff,sid:G.sid,t:Date.now()});
   return true;
 }
 function refreshResume(){
@@ -1743,7 +1751,7 @@ function readName(){
 }
 function resumeGame(){
   var sv=readSave();if(!sv)return;
-  G.diff=okDiff(sv.diff);loadHigh();G.theme=sv.theme;G.level=sv.level;G.score=sv.score;G.lives=sv.lives;G.nextLife=sv.nextLife;G.bonus=Math.min(MAX_BONUS,Math.max(0,+sv.bonus||0));G.cpBonus=G.bonus;G.cpScore=sv.score;G.cpNext=sv.nextLife;
+  G.diff=okDiff(sv.diff);if(typeof sv.sid==='string'&&sv.sid)useSid(sv.sid);else if(!(sv.score>0))newSid();else useSid('');loadHigh();G.theme=sv.theme;G.level=sv.level;G.score=sv.score;G.lives=sv.lives;G.nextLife=sv.nextLife;G.bonus=Math.min(MAX_BONUS,Math.max(0,+sv.bonus||0));G.cpBonus=G.bonus;G.cpScore=sv.score;G.cpNext=sv.nextLife;
   G.slow=0;G.durT=0;G.durSeen=false;G.lvT=LEVEL_TIME;G.tmo=false;loadMaze(G.level);buildWorld(G.theme);resetPositions();clearItems();hud();showTime();readyUp(true);
 }
 
@@ -1768,7 +1776,8 @@ var DB=null,UID=null;
   }catch(e){}
 })();
 /* 另一套全球榜：Google 表格（給直接開 HTML 檔的玩家用）。在 claude.ai 頁面裡仍用上面的共用資料庫。 */
-var GAS_URL='https://script.google.com/macros/s/AKfycbwNiciAnW7TDa_RO2_KEzky2-wGgy7b3Z2Uf56T3JvLoa9SYsqkTBa4pnsnK34wGlzg0Q/exec';
+/* 表格網址寫在 config.js */
+var GAS_URL=String((window.CHEESE_CONFIG&&window.CHEESE_CONFIG.sheetUrl)||'').trim();
 var IN_CLAUDE=!!(window.claude&&window.claude.use),lastGasErr='';
 function pid(){var k='cheesechase-pid',v='';try{v=localStorage.getItem(k)||''}catch(e){}
   if(v.length<8){var a=new Uint8Array(12);try{crypto.getRandomValues(a)}catch(e){for(var i=0;i<12;i++)a[i]=Math.random()*256}
@@ -1789,7 +1798,10 @@ function submitScore(name,lv,sc,d){
   var local=addLocal(name,lv,sc,d);
   if(!(DB&&UID)){
     if(!gasOn())return Promise.resolve({local:local,global:'off'});
-    return gasCall({action:'submit',id:pid(),n:name,l:lv,s:sc,d:d}).then(function(j){return {local:local,global:j.saved}},function(){return {local:local,global:'error',why:lastGasErr}});
+    return Promise.resolve(sidP).then(function(sid){
+      if(!sid){lastGasErr='這一局沒有拿到局號（開局時沒有網路，或是更新前的舊存檔）';throw new Error(lastGasErr)}
+      return gasCall({action:'submit',sid:sid,id:pid(),n:name,l:lv,s:sc,d:d});
+    }).then(function(j){return {local:local,global:j.saved}},function(){return {local:local,global:'error',why:lastGasErr}});
   }
   var ref=DB.collection('scores').doc(UID);
   return ref.get().then(function(snap){
